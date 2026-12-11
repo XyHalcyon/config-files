@@ -28,22 +28,24 @@ Vim 编辑器配置。部署至 `~/.vimrc`。
 
 ### `opencode/opencode.jsonc`
 
-OpenCode 主配置文件。部署至 `~/.config/opencode/opencode.jsonc`。
+OpenCode 2.x 主配置文件。部署至 `~/.config/opencode/opencode.jsonc`。
 
-- **Provider**：Codiz（Anthropic 兼容 API，基于 `@ai-sdk/anthropic`），地址 `https://codiz.dev/v1`
-- **Models**（Codiz）：`claude-opus-4-8`、`claude-opus-4-8-thinking`
-- **Provider**：bailian-payg（阿里云百炼 Model Studio，Anthropic 兼容 API，基于 `@ai-sdk/anthropic`），地址 `https://dashscope.aliyuncs.com/apps/anthropic/v1`
-- **Models**（bailian-payg）：`glm-5.2`（GLM-5.2）和 `qwen3.7-max`（Qwen3.7 Max），均启用 thinking 模式（budgetTokens=8192）
-- **Plugin**：`oh-my-openagent`，用于代理编排（详见 [`omo/omo.jsonc`](#omoomojsonc)）
-- **Permissions**：`*` → `allow`（允许所有工具调用）
+- **配置格式（V2）**：Provider 使用 `providers`，运行时包使用 `package`，连接参数使用 `settings`
+- **Provider**：`codiz`（Anthropic 兼容，`aisdk:@ai-sdk/anthropic`），地址 `https://codiz.dev/v1`；模型 `claude-opus-4-8`、`claude-opus-4-8-thinking`
+- **Provider**：`gateway`（OpenAI 兼容，`aisdk:@ai-sdk/openai-compatible`），地址 `https://st8tp3ajl0df3n8b8l8qu.apigateway-cn-beijing.volceapi.com/v1`
+- **Models**（gateway）：`glm-5.3`、`glm-5.3-flash`、`deepseek-v4.1-flash`
+- **默认模型**：根配置未固定，会话内通过 `/models` 选择
+- **TUI 偏好**：主题、按键等终端设置使用独立文件 `~/.config/opencode/cli.json`（不写入 `opencode.jsonc`）
 
-> **注意**：`apiKey` 字段为占位符（`xxx`），请替换为 Codiz 与 bailian-payg 的实际 API 密钥。
+> **注意**：`apiKey` 字段为占位符（`xxx`），请替换为实际密钥，或改用 `{env:VAR}` / `{file:path}` 引用。
 
 ---
 
 ### `omo/omo.jsonc`
 
-OMO（oh-my-openagent）编排系统配置。部署至 `~/.omo/omo.jsonc`（独立 `~/.omo/` 目录，不再混入 `~/.config/opencode/`）。
+OMO（oh-my-openagent）编排系统配置。部署至 `~/.omo/omo.jsonc`（独立 `~/.omo/` 目录，不混入 `~/.config/opencode/`）。
+
+> **启用方式**：需在 `opencode.jsonc` 的 `plugins` 中加入 `oh-my-openagent`（或执行 `opencode plugin add oh-my-openagent`）；当前 `opencode/opencode.jsonc` 未启用该插件。
 
 **结构**：顶层用 `[opencode]` 命名空间包裹（支持多 host 扩展），含 `agents` 与 `categories` 两块；末尾 `_migrations` 记录迁移历史（当前 `2026-08-reasoning-unification`）。
 
@@ -64,6 +66,8 @@ OMO（oh-my-openagent）编排系统配置。部署至 `~/.omo/omo.jsonc`（独�
 | `explore` | `gateway/deepseek-v4-flash` | `gateway/deepseek-v4-pro` → `gateway/glm-5.2` | 上下文搜索 |
 
 > **注**：`hephaestus.allow_non_gpt_model: true` 允许该构建器使用非 GPT 系模型（如 GLM、Qwen），用于跨厂商模型调度。
+>
+> **注**：表中模型引用（`provider/model`）需在 `opencode/opencode.jsonc` 的 `providers.<provider>.models` 中存在，否则不可用。
 
 **Categories** — 任务类型到模型列表的映射（新结构：`models` 数组，首项为主模型，其余按序回退）：
 
@@ -102,23 +106,24 @@ LLM 编码助手行为指南。部署至 `~/.config/opencode/AGENTS.md`。
 
 ### `opencode/commands.md`
 
-OpenCode 常用命令速查手册。部署至 `~/.config/opencode/commands.md`。
+OpenCode 2.x 常用命令速查手册。部署至 `~/.config/opencode/commands.md`。
 
-涵盖 11 大类命令：
+涵盖 12 大类命令：
 
 | 分类 | 内容 |
 |---|---|
-| 基础操作 | `opencode` 启动、`run` 单次执行、Server 模式、全局选项 |
-| 会话管理 | `session list/delete`、`export/import`、`stats` 统计 |
-| Provider 与模型 | `providers list/login/logout`、`models` 列出可用模型 |
-| MCP 服务器 | `mcp list/add/auth/logout/debug` |
-| Agent 管理 | `agent list/create`、`debug agent` 查看详情 |
-| Plugin 插件 | `plugin <module>` 安装并更新配置 |
-| GitHub 集成 | `github install/run`、`pr <number>` 拉取 PR |
-| 诊断与调试 | `debug config/paths/lsp/skill/startup`、升级卸载 |
-| Slash 命令 | 会话内 `/frontend`、`/git-master`、`/debugging` 等 20+ 命令 |
-| 触发词速查 | `commit`→`/git-master`、`security review`→`/security-review` 等自动触发 |
-| 常用工作流 | 新功能开发（规划→执行→审查→清理）、调试修复、前端页面的完整流程 |
+| 基础操作 | `opencode` 启动、`mini` 最小界面、`run` 单次执行、全局选项 |
+| run 子命令 | 继续/分叉会话、worktree、模型与推理变体、输出格式、附件 |
+| 会话管理 | `session list/delete/export/import`、`reload` 重载配置、`stats` 统计 |
+| Provider 与模型 | `auth list/login/logout/switch/export/import`、`models`、V2 Provider 配置 |
+| MCP 服务器 | `mcp list/add/auth/logout` |
+| 插件 | `plugin list/add/check/update/remove` |
+| Agent/Skill/Command | `debug agents`、`agents`/`skills`/`commands` 配置与文件位置 |
+| 服务/API/远程 | `service`、`serve`、`pair`、`api`、`acp`、`machine` |
+| 诊断与调试 | `debug agents/config/paths/heap-dump`、日志位置 |
+| 升级与卸载 | `upgrade`/`update`、`uninstall` |
+| TUI Slash 命令 | `/new`、`/sessions`、`/models`、`/agents`、`/connect`、`/undo`、`/btw` 等 |
+| 常用工作流 | 新功能开发、调试修复、CI/脚本、继续与分叉 |
 
 ---
 
@@ -193,108 +198,6 @@ uv 命令行工具常用命令速查手册。
 | pip 兼容接口 | `uv pip install/uninstall/list/freeze/compile/sync` |
 | 缓存与清理 | `uv cache dir/clean/prune` |
 | 常用工作流 | 新项目初始化、requirements.txt 迁移、全局工具管理 |
-
----
-
-## Hermes
-
-### `hermes/config.yaml`
-
-Hermes Agent 主配置文件。部署至 `~/.hermes/config.yaml`。
-
-**模型配置：**
-
-| 用途 | 模型 | 提供商 | 说明 |
-|---|---|---|---|
-| 主模型 | `qwen3.7-max` | dashscope | 阿里云通义千问，主力对话模型 |
-| 委派模型 | `glm-5.1` | dashscope | 智谱 GLM，用于子代理委派任务 |
-| 视觉辅助 | `deepseek-v4-flash` | deepseek | 图片分析辅助 |
-| 网页提取 | `deepseek-v4-flash` | deepseek | 网页内容提取辅助 |
-| X 搜索 | `grok-4.20-reasoning` | xAI | X/Twitter 搜索（需 XAI API Key） |
-| 其他辅助 | auto | 继承主模型 | 压缩、标题生成、策展等 11 项自动选择 |
-
-**核心设置：**
-
-| 配置项 | 值 | 说明 |
-|---|---|---|
-| `agent.max_turns` | 150 | 单次对话最大轮次 |
-| `agent.gateway_timeout` | 1800 | Gateway 超时（秒） |
-| `agent.reasoning_effort` | medium | 推理力度 |
-| `terminal.backend` | local | 终端后端（本地执行） |
-| `terminal.timeout` | 180 | 命令超时（秒） |
-| `compression.enabled` | true | 上下文压缩 |
-| `memory.memory_enabled` | true | 持久化记忆 |
-| `memory.memory_char_limit` | 2200 | 记忆字符上限 |
-| `delegation.max_concurrent_children` | 3 | 最大并行子代理数 |
-| `delegation.max_spawn_depth` | 1 | 子代理嵌套深度 |
-| `tts.provider` | edge | 文字转语音（微软 Edge） |
-| `stt.provider` | local | 语音转文字（Whisper 本地） |
-| `display.streaming` | true | 流式输出 |
-| `security.redact_secrets` | true | 自动脱敏敏感信息 |
-
-**消息平台：** 已配置钉钉（DingTalk）Stream 模式集成。
-
-**工具集：** CLI 平台启用 browser、clarify、code_execution、computer_use、cronjob、delegation、file、image_gen、memory、session_search、skills、terminal、todo、tts、vision、web。
-
----
-
-### `hermes/.env`
-
-Hermes Agent API 密钥文件。部署至 `~/.hermes/.env`。
-
-> **警告**：包含敏感凭据，请勿上传至公开仓库。
-
-| 变量 | 用途 |
-|---|---|
-| `DASHSCOPE_API_KEY` | 阿里云 DashScope（通义千问、智谱 GLM） |
-| `DEEPSEEK_API_KEY` | DeepSeek API |
-| `DINGTALK_CLIENT_SECRET` | 钉钉 Stream 模式客户端密钥 |
-
-**凭据解析机制：** `config.yaml` 仅声明 provider 名称（如 `dashscope`、`deepseek`），Hermes 启动时加载 `.env` 到环境变量，再按命名约定自动查找对应的 `<PROVIDER>_API_KEY`。解析结果记录在自动生成的 `auth.json` 中（`source: env:XXX_API_KEY`），无需手动维护。
-
----
-
-### `hermes/skills/`
-
-Hermes Agent 技能库。部署至 `~/.hermes/skills/`。
-
-包含 436 个文件，覆盖 11 个分类：
-
-| 分类 | 技能数 | 代表技能 |
-|---|---|---|
-| `autonomous-ai-agents` | 2 | hermes-agent, opencode |
-| `creative` | 14 | architecture-diagram, ascii-art, comfyui, excalidraw, p5js |
-| `data-science` | 1 | jupyter-live-kernel |
-| `devops` | 6 | dingtalk-integration, gateway-debugging, kanban-orchestrator |
-| `dogfood` | 1 | dogfood |
-| `email` | 1 | himalaya |
-| `github` | 6 | github-pr-workflow, github-code-review, github-repo-management |
-| `mlops` | 8 | llama-cpp, segment-anything, weights-and-biases, huggingface-hub |
-| `note-taking` | 1 | obsidian |
-| `productivity` | 7 | airtable, maps, notion, ocr-and-documents, powerpoint |
-| `research` | 5 | arxiv, blogwatcher, llm-wiki, polymarket, research-paper-writing |
-| `software-development` | 9 | plan, systematic-debugging, test-driven-development, spike |
-
----
-
-### `hermes/commands.md`
-
-Hermes Agent 常用命令速查手册。
-
-涵盖 10 大类命令：
-
-| 分类 | 内容 |
-|---|---|
-| 基础操作 | 启动、退出、会话控制 |
-| 配置管理 | config、model、auth |
-| 工具与技能 | tools、skills 管理 |
-| Gateway | 消息平台配置与管理（含钉钉接入示例） |
-| 定时任务 | Cron 创建、管理、调度 |
-| 会话管理 | 会话列表、导出、清理 |
-| MCP 服务器 | 添加、测试、配置 MCP |
-| Profile | 多配置切换与克隆 |
-| 诊断与排查 | doctor、status、insights |
-| 高级操作 | 语音、人格、推理力度、后台任务 |
 
 ---
 
@@ -413,7 +316,7 @@ Git 常用命令速查手册。
 
 Docker 镜像构建文件，基于 Ubuntu 26.04，部署至项目根目录。
 
-**构建阶段（9 步）：**
+**构建阶段（8 步）：**
 
 | 阶段 | 内容 |
 |---|---|
@@ -421,11 +324,10 @@ Docker 镜像构建文件，基于 Ubuntu 26.04，部署至项目根目录。
 | 2. Node.js | 通过 NodeSource 安装 LTS v22（含 npm），不依赖系统包版本 |
 | 3. Locale | `en_US.UTF-8` + `zh_CN.UTF-8` |
 | 4. uv + Python | 从 `pkgs/` 本地包安装 uv 0.12.1 到 `/usr/local/uv/bin`，通过 `uv python install 3.10` 安装 Python |
-| 5. 目录结构 | 创建 `~/.config/*`、`~/.omo` 和 `~/.hermes/skills` |
+| 5. 目录结构 | 创建 `~/.config/*` 和 `~/.omo` |
 | 6. 配置复制 | 7 套工具配置 → 对应路径（opencode 含 omo 编排配置，见下方部署章节） |
 | 7. OpenCode | `npm install -g opencode-ai@latest` |
-| 8. Hermes Agent | `uv tool install hermes-agent` |
-| 9. 环境变量 | `EDITOR=vim`、`PYTHONUNBUFFERED=1` 等 |
+| 8. 环境变量 | `EDITOR=vim`、`PYTHONUNBUFFERED=1` 等 |
 
 **环境变量：**
 
@@ -456,7 +358,7 @@ docker run -it ubuntu26.04-custom:v0.1
 docker run -it --rm -v $(pwd):/workspace -v dev-cache:/root/.cache ubuntu26.04-custom:v0.1
 ```
 
-> **注意**：`opencode/opencode.jsonc` 和 `hermes/.env` 中的 API Key 为占位符（`xxx`），构建前需替换为真实密钥。`npm/.npmrc` 中的 `proxy`/`https-proxy` 默认注释，如需代理请在容器内取消注释并替换为实际地址。系统未安装 pip（Python 由 uv 管理）。
+> **注意**：`opencode/opencode.jsonc` 中的 API Key 为占位符（`xxx`），构建前需替换为真实密钥。`npm/.npmrc` 中的 `proxy`/`https-proxy` 默认注释，如需代理请在容器内取消注释并替换为实际地址。系统未安装 pip（Python 由 uv 管理）。
 
 ---
 
@@ -526,10 +428,4 @@ cp npm/.npmrc ~/.npmrc
 # uv
 mkdir -p ~/.config/uv
 cp uv/uv.toml ~/.config/uv/
-
-# Hermes
-mkdir -p ~/.hermes
-cp hermes/config.yaml ~/.hermes/
-cp hermes/.env ~/.hermes/
-cp -r hermes/skills ~/.hermes/
 ```

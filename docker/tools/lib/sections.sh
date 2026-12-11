@@ -1,7 +1,7 @@
 # =============================================================================
 # sections.sh — Docker 配置生成器的通用 section 输出函数
 #
-# Section 3-8 在 debian/redhat 分支间完全一致, 在此共享
+# Section 3-7 在 debian/redhat 分支间完全一致, 在此共享
 # 函数通过 printf 写入全局变量 out (必须由调用者声明为 local out="")
 # =============================================================================
 
@@ -47,7 +47,6 @@ section_uv() {
     local needs_uv=0
     [[ "$(cfg python.include)" == "yes" ]] && needs_uv=1
     [[ "$(cfg nodejs.include)" == "yes" ]] && [[ "$(cfg opencode.include)" == "yes" ]] && needs_uv=1
-    [[ "$(cfg hermes.include)" == "yes" ]] && needs_uv=1
     [[ "$needs_uv" -eq 0 ]] && return 0
 
     local arch; arch=$(detect_arch)
@@ -80,7 +79,6 @@ section_dirs() {
     [[ "$(cfg opencode.include)" == "yes" ]] && dirs+=("/root/.config/opencode")
     [[ "$(cfg opencode.include)" == "yes" ]] && dirs+=("/root/.omo")
     [[ "$(cfg python.include)" == "yes" ]] && dirs+=("/root/.config/uv")
-    [[ "$(cfg hermes.include)" == "yes" ]] && dirs+=("/root/.hermes/skills")
 
     if [[ ${#dirs[@]} -eq 0 ]]; then
         dirs+=("/root")
@@ -156,15 +154,6 @@ COPY omo/omo.jsonc                /root/.omo/omo.jsonc
 
 "
     fi
-
-    if [[ "$(cfg hermes.include)" == "yes" ]]; then
-        _out+="# Hermes (AI agent config + skills)
-COPY hermes/config.yaml           /root/.hermes/config.yaml
-COPY hermes/.env                  /root/.hermes/.env
-COPY hermes/skills/               /root/.hermes/skills/
-
-"
-    fi
 }
 
 # ---------------------------------------------------------------------------
@@ -204,26 +193,12 @@ RUN npm install -g opencode-ai@latest
 }
 
 # ---------------------------------------------------------------------------
-# Section 7: Hermes install (依赖 python/uv, 入口已校验依赖)
-# ---------------------------------------------------------------------------
-section_hermes_install() {
-    local -n _out=$1
-    [[ "$(cfg hermes.include)" == "yes" ]] || return 0
-    _out+="# ---------------------------------------------------------------------------
-# 7. Hermes Agent (AI agent platform, Python)
-# ---------------------------------------------------------------------------
-RUN uv tool install hermes-agent
-
-"
-}
-
-# ---------------------------------------------------------------------------
-# Section 8: 环境变量 + WORKDIR + CMD
+# Section 7: 环境变量 + WORKDIR + CMD
 # ---------------------------------------------------------------------------
 section_env() {
     local -n _out=$1
     _out+="# ---------------------------------------------------------------------------
-# 8. Environment
+# 7. Environment
 # ---------------------------------------------------------------------------
 ENV EDITOR=vim \\
     VISUAL=vim \\

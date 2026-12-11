@@ -245,7 +245,6 @@ docker/.dockerignore           构建上下文排除规则
 /usr/local/bin/                Python/工具可执行文件软链
 /usr/local/lib/node_modules/   npm 全局包
 /root/.config/                 各工具配置目录
-/root/.hermes/                 Hermes Agent 配置与技能
 /workspace/                    默认工作目录
 ```
 

@@ -44,8 +44,6 @@
 #   3. Python (通过 uv 管理)
 #      python.include    是否安装 Python: yes / no
 #                        默认: yes
-#                        ⚠️ hermes 依赖 python, 若 python.include=no
-#                           则 hermes.include 必须为 no
 #
 #      python.version    Python 版本号, 格式: 主版本.次版本[.补丁]
 #                        默认: 3.10
@@ -88,10 +86,6 @@
 #      opencode.include  是否安装 OpenCode AI 编程助手: yes / no
 #                        默认: yes
 #                        ⚠️ 依赖 nodejs (npm install -g)
-#
-#      hermes.include    是否安装 Hermes Agent: yes / no
-#                        默认: yes
-#                        ⚠️ 依赖 python (uv tool install)
 #
 #   8. 扩展配置
 #      extra.apt_packages  额外的 APT 系统包, 逗号分隔
@@ -144,7 +138,6 @@ npm.prefix=/usr/local
 # AI 工具
 # ---------------------------------------------------------------------------
 opencode.include=yes
-hermes.include=yes
 
 # ---------------------------------------------------------------------------
 # 扩展配置

@@ -25,7 +25,6 @@ declare -A _DEFAULTS=(
     [nodejs.version]="22"
     [npm.prefix]="/usr/local"
     [opencode.include]="yes"
-    [hermes.include]="yes"
     [extra.apt_packages]=""
 )
 
@@ -165,7 +164,7 @@ validate_conf() {
     local bool_keys=(
         python.include python.default_venv vim.include git.include
         nodejs.include
-        opencode.include hermes.include
+        opencode.include
     )
     for k in "${bool_keys[@]}"; do
         local v; v=$(cfg "$k")
@@ -203,12 +202,6 @@ validate_conf() {
         errors=$((errors + 1))
     fi
 
-    # --- hermes 依赖 python (uv) ---
-    if [[ "$(cfg hermes.include)" == "yes" && "$(cfg python.include)" == "no" ]]; then
-        log_error "hermes 需要 python (通过 uv 安装), 但 python.include=no"
-        errors=$((errors + 1))
-    fi
-
     # --- default_venv 依赖 python (uv) ---
     if [[ "$(cfg python.default_venv)" == "yes" && "$(cfg python.include)" == "no" ]]; then
         log_error "python.default_venv 需要 python (venv 基于 uv 安装的 Python), 但 python.include=no"
@@ -233,7 +226,6 @@ print_summary() {
     printf '  Python:     %s\n' "$(if [[ "$(cfg python.include)" == "yes" ]]; then printf '%s' "$(cfg python.version)"; else printf '不安装'; fi)"
     printf '  Node.js:    %s\n' "$(if [[ "$(cfg nodejs.include)" == "yes" ]]; then printf '%s (NodeSource)' "$(cfg nodejs.version)"; else printf '不安装'; fi)"
     printf '  OpenCode:   %s\n' "$(if [[ "$(cfg opencode.include)" == "yes" ]]; then printf '是'; else printf '否'; fi)"
-    printf '  Hermes:     %s\n' "$(if [[ "$(cfg hermes.include)" == "yes" ]]; then printf '是'; else printf '否'; fi)"
     printf '\n'
     printf '构建命令 (在仓库根目录执行):\n'
     printf '  docker build -t %s -f docker/Dockerfile.generated .\n' "$(cfg image.tag)"

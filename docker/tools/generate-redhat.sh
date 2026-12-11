@@ -87,7 +87,7 @@ RUN "
 "
 
     # ================================================================
-    # Section 3-8: 通用
+    # Section 3-7: 通用
     # ================================================================
     section_nodejs out
     section_uv "$(cfg image.base)" out
@@ -95,7 +95,6 @@ RUN "
     section_copy out
     section_default_venv out
     section_opencode_install out
-    section_hermes_install out
     section_env out
 
     printf '%s' "$out" > "$OUTPUT_DOCKERFILE"

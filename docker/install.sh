@@ -142,7 +142,7 @@ log "仓库路径: $REPO_ROOT"
 # 1. System packages (对应 Dockerfile Section 1)
 #    按 dpkg 状态逐包判断, 避免 "vim 已存在 → 跳过整块 → locales 漏装" 的问题
 # =============================================================================
-log "[1/8] 安装系统包 (apt: vim git curl wget ca-certificates locales)"
+log "[1/7] 安装系统包 (apt: vim git curl wget ca-certificates locales)"
 apt_install_if_missing vim git curl wget ca-certificates locales
 
 # =============================================================================
@@ -150,7 +150,7 @@ apt_install_if_missing vim git curl wget ca-certificates locales
 #    提前到 Node.js 之前: locale 生成后, 后续 apt 操作不再触发 perl locale 警告
 #    vim 配置要求 encoding=utf-8, langmenu=zh_CN.UTF-8, 故需生成对应 locale
 # =============================================================================
-log "[2/8] 生成 Locale (en_US.UTF-8, zh_CN.UTF-8)"
+log "[2/7] 生成 Locale (en_US.UTF-8, zh_CN.UTF-8)"
 locale-gen en_US.UTF-8 zh_CN.UTF-8
 persist_env LANG en_US.UTF-8
 persist_env LC_ALL en_US.UTF-8
@@ -175,7 +175,7 @@ fi
 #    安装到 /usr/local/uv/bin (系统级, 所有用户可见)
 #    环境变量控制 uv 的安装目录与链接模式
 # =============================================================================
-log "[3/8] 安装 uv 到 /usr/local/uv/bin (从 pkgs/ 本地包)"
+log "[3/7] 安装 uv 到 /usr/local/uv/bin (从 pkgs/ 本地包)"
 UV_PKG="$REPO_ROOT/pkgs/${UV_TARBALL}"
 if [[ ! -f "$UV_PKG" ]]; then
     die "未找到 uv 本地包: $UV_PKG (请先下载到 pkgs/ 目录, 参考 README)"
@@ -205,33 +205,24 @@ persist_env UV_LINK_MODE           "$UV_LINK_MODE"
 # =============================================================================
 # 4. Directory structure (对应 Dockerfile Section 4)
 # =============================================================================
-log "[4/8] 创建目录结构 (~/.config/*, ~/.omo, ~/.hermes/skills)"
+log "[4/7] 创建目录结构 (~/.config/*, ~/.omo)"
 mkdir -p \
     /root/.config/opencode \
     /root/.config/pip \
     /root/.config/uv \
-    /root/.hermes/skills \
     /root/.omo
 
 # =============================================================================
 # 5. Copy config files (对应 Dockerfile Section 5)
 #    从挂载的仓库目录复制各工具配置到对应路径
 # =============================================================================
-log "[5/8] 复制配置文件 (vim/git/pip/npm/uv/opencode/omo/hermes)"
+log "[5/7] 复制配置文件 (vim/git/pip/npm/uv/opencode/omo)"
 copy() {
     local src="$1" dst="$2"
     if [[ -f "$src" ]]; then
         cp -f "$src" "$dst"
     else
         warn "缺失源文件: $src (跳过)"
-    fi
-}
-copy_dir() {
-    local src="$1" dst="$2"
-    if [[ -d "$src" ]]; then
-        cp -rf "$src" "$dst"
-    else
-        warn "缺失源目录: $src (跳过)"
     fi
 }
 
@@ -249,11 +240,6 @@ copy    "$REPO_ROOT/opencode/commands.md"        /root/.config/opencode/commands
 
 # OMO (Agent 编排配置)
 copy    "$REPO_ROOT/omo/omo.jsonc"               /root/.omo/omo.jsonc
-
-# Hermes (Agent 配置 + 技能库)
-copy    "$REPO_ROOT/hermes/config.yaml"          /root/.hermes/config.yaml
-copy    "$REPO_ROOT/hermes/.env"                 /root/.hermes/.env
-copy_dir "$REPO_ROOT/hermes/skills/"            /root/.hermes/skills/
 
 # ---------------------------------------------------------------------------
 # Python via uv (对应 Dockerfile RUN uv python install 3.10)
@@ -285,7 +271,7 @@ fi
 # 6. OpenCode (对应 Dockerfile Section 6, 依赖 Node.js)
 #    API Key 在 opencode/opencode.jsonc 中为占位符, 使用前请替换
 # =============================================================================
-log "[6/8] 安装 OpenCode (npm install -g opencode-ai@latest)"
+log "[6/7] 安装 OpenCode (npm install -g opencode-ai@latest)"
 if command -v opencode >/dev/null 2>&1; then
     log "      opencode 已存在, 跳过 (如需升级: npm i -g opencode-ai@latest)"
 else
@@ -293,20 +279,9 @@ else
 fi
 
 # =============================================================================
-# 7. Hermes Agent (对应 Dockerfile Section 7, 依赖 Python/uv)
-#    API Key 在 hermes/.env 中为占位符, 使用前请替换
+# 7. Environment & WORKDIR (对应 Dockerfile Section 7)
 # =============================================================================
-log "[7/8] 安装 Hermes Agent (uv tool install hermes-agent)"
-if uv tool list 2>/dev/null | grep -q "hermes-agent"; then
-    log "      hermes-agent 已安装, 跳过 (如需升级: uv tool upgrade hermes-agent)"
-else
-    uv tool install hermes-agent
-fi
-
-# =============================================================================
-# 8. Environment & WORKDIR (对应 Dockerfile Section 8)
-# =============================================================================
-log "[8/8] 配置环境变量与工作目录"
+log "[7/7] 配置环境变量与工作目录"
 persist_env EDITOR vim
 persist_env VISUAL vim
 persist_env PYTHONUNBUFFERED 1
@@ -331,8 +306,7 @@ echo "  Python:      $(uv python find "$PYTHON_VERSION" 2>/dev/null || echo "$PY
 echo "  Node.js:     $(node --version 2>/dev/null || echo 未安装)"
 echo "  uv:          $(uv --version 2>/dev/null || echo 未安装)"
 echo "  opencode:    $(opencode --version 2>/dev/null || echo 未安装)"
-echo "  hermes:      $(uv tool list 2>/dev/null | grep -o 'hermes-agent.*' || echo 未安装)"
 echo
 warn "环境变量已写入 $PROFILE_ENV 和 $ETC_ENV"
 warn "请重新登录 shell 或执行 'source $PROFILE_ENV' 使环境变量生效"
-warn "API Key 占位符 (opencode.jsonc / hermes/.env) 使用前请替换为真实密钥"
+warn "API Key 占位符 (opencode.jsonc) 使用前请替换为真实密钥"

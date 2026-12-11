@@ -58,7 +58,6 @@ RUN mkdir -p \
     /root/.config/opencode \
     /root/.config/pip \
     /root/.config/uv \
-    /root/.hermes/skills \
     /root/.omo
 
 # ---------------------------------------------------------------------------
@@ -99,11 +98,6 @@ COPY opencode/commands.md         /root/.config/opencode/commands.md
 # OMO (oh-my-openagent agent orchestration config)
 COPY omo/omo.jsonc                /root/.omo/omo.jsonc
 
-# Hermes (AI agent config + skills)
-COPY hermes/config.yaml           /root/.hermes/config.yaml
-COPY hermes/.env                  /root/.hermes/.env
-COPY hermes/skills/               /root/.hermes/skills/
-
 # Optional repo templates (not copied to home; use per-repo)
 #   git/.gitignore     → copy to <repo>/.gitignore
 #   git/.gitattributes → copy to <repo>/.gitattributes
@@ -115,13 +109,7 @@ COPY hermes/skills/               /root/.hermes/skills/
 RUN npm install -g opencode-ai@latest
 
 # ---------------------------------------------------------------------------
-# 7. Hermes Agent (AI agent platform, Python)
-#    Requires API keys in hermes/.env (currently placeholders)
-# ---------------------------------------------------------------------------
-RUN uv tool install hermes-agent
-
-# ---------------------------------------------------------------------------
-# 8. Environment
+# 7. Environment
 # ---------------------------------------------------------------------------
 ENV EDITOR=vim \
     VISUAL=vim \

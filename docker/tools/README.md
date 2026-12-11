@@ -9,7 +9,7 @@ docker/tools/                         # 生成器代码目录
 ├── generate-dockerfile.sh            # 唯一入口: 解析 + 校验 + 路由
 ├── lib/                              # 公共库
 │   ├── common.sh                     #   - 配置解析、cfg()/detect_*()、日志、校验
-│   └── sections.sh                   #   - Dockerfile 中通用 section 3-8 输出函数
+│   └── sections.sh                   #   - Dockerfile 中通用 section 3-7 输出函数
 ├── generate-{debian,redhat}.sh       # 发行版族分支脚本 (由入口 source, 不独立执行)
 ├── build.conf.default                # 默认配置文件 (含规则说明)
 └── README.md                         # 本文件
@@ -70,7 +70,6 @@ docker run -it --rm ubuntu26.04-custom:v0.1
 | `nodejs.version` | `22` | `18`/`20`/`22` | Node.js LTS 版本 (NodeSource) |
 | `npm.prefix` | `/usr/local` | 任意路径 | npm 全局路径 |
 | `opencode.include` | `yes` | `yes`/`no` | 安装 OpenCode |
-| `hermes.include` | `yes` | `yes`/`no` | 安装 Hermes |
 | `extra.apt_packages` | (空) | 逗号分隔的包名 | 额外 APT 包 |
 
 ## 发行版族与架构自动检测
@@ -122,7 +121,6 @@ bash docker/tools/generate-dockerfile.sh docker/tools/build.conf
 python.include=no
 nodejs.include=no
 opencode.include=no
-hermes.include=no
 ```
 
 ## 工具依赖关系
@@ -131,7 +129,6 @@ hermes.include=no
 
 ```
 opencode ──→ nodejs    (通过 npm 安装)
-hermes   ──→ python    (通过 uv tool install)
 ```
 
 ## 扩展：新增发行版族 (例如 Alpine)
@@ -159,12 +156,11 @@ RUN apk add --no-cache vim git curl wget ca-certificates
     # Section 2: locale (Alpine 用 musl-libc 自带)
     # ...
 
-    # Section 3-8: 通用
+    # Section 3-7: 通用
     section_uv "$(cfg image.base)" out
     section_dirs out
     section_copy out
     section_opencode_install out
-    section_hermes_install out
     section_env out
 
     printf '%s' "$out" > "$OUTPUT_DOCKERFILE"
@@ -191,7 +187,6 @@ if [[ "$base" == *"alpine"* || ... ]]; then
 | `locale.lang 必须在 locale.codes 中` | 默认语言不在列表中 | 调整 locale.lang |
 | `xxx 必须是 yes 或 no` | 布尔值输入错误 | 使用小写 `yes` / `no` |
 | `opencode 需要 nodejs` | 依赖冲突 | 设 `nodejs.include=yes` 或禁 opencode |
-| `hermes 需要 python` | 依赖冲突 | 设 `python.include=yes` 或禁 hermes |
 | `未找到发行版分支脚本: generate-xxx.sh` | 新增族未创建分支脚本 | 按扩展章节创建 |
 
 ## 注意事项
