@@ -35,7 +35,7 @@ ENV LANG=en_US.UTF-8 \
     LC_ALL=en_US.UTF-8
 
 # ---------------------------------------------------------------------------
-# 3. uv (per uv/commands.md §1 安装 + §2 环境变量)
+# 3. uv (install + environment variables)
 # ---------------------------------------------------------------------------
 # Install uv binary to /usr/local/uv/bin (system-wide, all users)
 COPY pkgs/uv-x86_64-unknown-linux-gnu.tar.gz /tmp/uv.tar.gz
@@ -93,7 +93,6 @@ RUN uv venv /usr/local/uv/envs/common --python 3.10 \
 # OpenCode (AI coding assistant configs)
 COPY opencode/opencode.jsonc      /root/.config/opencode/opencode.jsonc
 COPY opencode/AGENTS.md           /root/.config/opencode/AGENTS.md
-COPY opencode/commands.md         /root/.config/opencode/commands.md
 
 # OMO (oh-my-openagent agent orchestration config)
 COPY omo/omo.jsonc                /root/.omo/omo.jsonc

@@ -147,7 +147,6 @@ RUN uv python install $(cfg python.version)
         _out+="# OpenCode (AI coding assistant configs)
 COPY opencode/opencode.jsonc      /root/.config/opencode/opencode.jsonc
 COPY opencode/AGENTS.md           /root/.config/opencode/AGENTS.md
-COPY opencode/commands.md         /root/.config/opencode/commands.md
 
 # OMO (oh-my-openagent agent orchestration config)
 COPY omo/omo.jsonc                /root/.omo/omo.jsonc

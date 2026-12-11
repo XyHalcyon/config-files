@@ -104,29 +104,6 @@ LLM 编码助手行为指南。部署至 `~/.config/opencode/AGENTS.md`。
 
 ---
 
-### `opencode/commands.md`
-
-OpenCode 2.x 常用命令速查手册。部署至 `~/.config/opencode/commands.md`。
-
-涵盖 12 大类命令：
-
-| 分类 | 内容 |
-|---|---|
-| 基础操作 | `opencode` 启动、`mini` 最小界面、`run` 单次执行、全局选项 |
-| run 子命令 | 继续/分叉会话、worktree、模型与推理变体、输出格式、附件 |
-| 会话管理 | `session list/delete/export/import`、`reload` 重载配置、`stats` 统计 |
-| Provider 与模型 | `auth list/login/logout/switch/export/import`、`models`、V2 Provider 配置 |
-| MCP 服务器 | `mcp list/add/auth/logout` |
-| 插件 | `plugin list/add/check/update/remove` |
-| Agent/Skill/Command | `debug agents`、`agents`/`skills`/`commands` 配置与文件位置 |
-| 服务/API/远程 | `service`、`serve`、`pair`、`api`、`acp`、`machine` |
-| 诊断与调试 | `debug agents/config/paths/heap-dump`、日志位置 |
-| 升级与卸载 | `upgrade`/`update`、`uninstall` |
-| TUI Slash 命令 | `/new`、`/sessions`、`/models`、`/agents`、`/connect`、`/undo`、`/btw` 等 |
-| 常用工作流 | 新功能开发、调试修复、CI/脚本、继续与分叉 |
-
----
-
 ## Pip
 
 ### `pip/pip.conf`
@@ -178,26 +155,6 @@ uv 包管理器的镜像源配置。部署至 `~/.config/uv/uv.toml`。
 |---|---|---|
 | `python-install-mirror` | `https://mirrors.nju.edu.cn/github-release/astral-sh/python-build-standalone` | CPython 解释器下载镜像（`uv python install` 使用） |
 | `[[index]]` (aliyun) | `http://mirrors.aliyun.com/pypi/simple/` | 阿里云 PyPI 镜像源 |
-
----
-
-### `uv/commands.md`
-
-uv 命令行工具常用命令速查手册。
-
-涵盖 9 大类命令：
-
-| 分类 | 内容 |
-|---|---|
-| 安装 | 安装命令、更新、PATH 配置 |
-| 环境变量 | `UV_CACHE_DIR`、`UV_TOOL_DIR`、`UV_PYTHON_INSTALL_DIR` 等配置说明 |
-| Python 管理 | `uv python install/list/pin/uninstall` |
-| 项目管理 | `uv init/add/remove/sync/lock/run/build` |
-| 工具管理 | `uv tool install/list/upgrade/uninstall/run` |
-| 虚拟环境 | `uv venv` 创建与激活 |
-| pip 兼容接口 | `uv pip install/uninstall/list/freeze/compile/sync` |
-| 缓存与清理 | `uv cache dir/clean/prune` |
-| 常用工作流 | 新项目初始化、requirements.txt 迁移、全局工具管理 |
 
 ---
 
@@ -284,33 +241,9 @@ Git 忽略规则模板。部署至各仓库根目录 `.gitignore`，按需裁剪
 
 ---
 
-### `git/commands.md`
-
-Git 常用命令速查手册。
-
-涵盖 13 大类命令：
-
-| 分类 | 内容 |
-|---|---|
-| 配置管理 | `git config` 全局/仓库配置 |
-| 仓库操作 | `init`、`clone`、`remote` |
-| 工作区与暂存区 | `add`、`restore`、`rm`、`reset` |
-| 提交 | `commit`、`log`、`diff`、`blame` |
-| 分支管理 | `branch`、`switch`、`checkout`、`merge`、`cherry-pick`、`stash` |
-| 变基 | `rebase`、交互式 rebase 操作说明 |
-| 远程协作 | `fetch`、`pull`、`push` |
-| 回退与撤销 | `reset`、`revert`、`reflog`（含安全性标注） |
-| 标签 | `tag` 轻量/附注标签管理 |
-| 子模块 | `submodule` 添加/初始化/更新 |
-| 大文件 | `lfs` 追踪与管理 |
-| 二分查找 | `bisect` 定位引入 bug 的提交 |
-| 工作流场景 | hotfix、squash、同步 fork、清理分支、找回误删 |
-
----
-
 ## Docker
 
-提供 `docker/Dockerfile`、`docker/commands.md` 和 `docker/.dockerignore`，用于快速构建包含全部工具与配置的开发环境容器。
+提供 `docker/Dockerfile` 和 `docker/.dockerignore`，用于快速构建包含全部工具与配置的开发环境容器。
 
 ### `docker/Dockerfile`
 
@@ -376,26 +309,6 @@ Docker 构建上下文排除规则，加速构建并减小上下文体积。
 
 ---
 
-### `docker/commands.md`
-
-Docker 常用命令速查手册。
-
-涵盖 9 大类命令：
-
-| 分类 | 内容 |
-|---|---|
-| 安装 | 本仓库 `docker/Dockerfile` 构建命令 |
-| 构建 | `docker build` 常用参数（平台、缓存、构建参数） |
-| 运行 | `docker run` 参数（端口、挂载、环境变量、资源限制） |
-| 镜像管理 | `pull/push/tag/rmi/save/load` |
-| 容器管理 | `ps/exec/logs/cp/inspect/stats` |
-| Docker Compose | `up/down/logs/exec/restart` |
-| 数据卷与网络 | `volume` 和 `network` 子命令 |
-| 清理 | `prune/df` 系列，磁盘空间管理 |
-| 常用工作流 | 本仓库使用、多服务开发、镜像发布、故障排查、磁盘清理 |
-
----
-
 ## 部署
 
 ```bash
@@ -406,7 +319,6 @@ cp vim/.vimrc ~/.vimrc
 mkdir -p ~/.config/opencode
 cp opencode/opencode.jsonc ~/.config/opencode/
 cp opencode/AGENTS.md ~/.config/opencode/
-cp opencode/commands.md ~/.config/opencode/
 
 # OMO (oh-my-openagent 编排配置)
 mkdir -p ~/.omo

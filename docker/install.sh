@@ -236,7 +236,6 @@ copy    "$REPO_ROOT/uv/uv.toml"                  /root/.config/uv/uv.toml
 # OpenCode (AI 编程助手配置)
 copy    "$REPO_ROOT/opencode/opencode.jsonc"      /root/.config/opencode/opencode.jsonc
 copy    "$REPO_ROOT/opencode/AGENTS.md"          /root/.config/opencode/AGENTS.md
-copy    "$REPO_ROOT/opencode/commands.md"        /root/.config/opencode/commands.md
 
 # OMO (Agent 编排配置)
 copy    "$REPO_ROOT/omo/omo.jsonc"               /root/.omo/omo.jsonc
